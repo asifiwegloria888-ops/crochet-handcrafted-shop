@@ -474,6 +474,32 @@ const MAIL = {
 };
 const langOf = (order) => (order && order.lang === "fr" ? "fr" : "en");
 
+// The email the CUSTOMER receives when the order is ready
+const READY = {
+  en: (name, ref, balance, pickup, cur) => ({
+    subject: `Your order ${ref} is ready!`,
+    body: `<h2 style="color:#c9607f">Good news, ${esc(name)}!</h2>
+      <p>Your order <strong>${esc(ref)}</strong> is ready.</p>
+      ${pickup
+        ? `<p>You can come and pick it up. Write to me on WhatsApp to agree on a time.</p>`
+        : `<p>I will contact you to organize the delivery to your address.</p>`}
+      ${balance > 0 ? `<p>Remaining balance to pay: <strong>${esc(money(balance, cur, true))}</strong>.</p>${payNote(cur, "en")}` : ""}
+      <p>If you have any question, reply to this email or write to me on WhatsApp:</p>`,
+    payHead: "How to pay the balance",
+  }),
+  fr: (name, ref, balance, pickup, cur) => ({
+    subject: `Votre commande ${ref} est prête !`,
+    body: `<h2 style="color:#c9607f">Bonne nouvelle, ${esc(name)} !</h2>
+      <p>Votre commande <strong>${esc(ref)}</strong> est prête.</p>
+      ${pickup
+        ? `<p>Vous pouvez venir la chercher. Écrivez-moi sur WhatsApp pour convenir d'une heure.</p>`
+        : `<p>Je vous contacterai pour organiser la livraison à votre adresse.</p>`}
+      ${balance > 0 ? `<p>Reste à payer : <strong>${esc(money(balance, cur, true))}</strong>.</p>${payNote(cur, "fr")}` : ""}
+      <p>Si vous avez une question, répondez à cet email ou écrivez-moi sur WhatsApp :</p>`,
+    payHead: "Comment payer le reste",
+  }),
+};
+
 // Owner confirms the order and asks for the 50% deposit
 async function doConfirm(sql, order, total, fee) {
   const instructions = paymentFor(order.currency);
