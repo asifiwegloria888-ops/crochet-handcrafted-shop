@@ -501,6 +501,26 @@ const READY = {
   }),
 };
 
+// The email the CUSTOMER receives when the order is cancelled
+const CANCELLED = {
+  en: (name, ref, hadDeposit, reason) => ({
+    subject: `Your order ${ref} was cancelled`,
+    body: `<h2 style="color:#c9607f">Hello ${esc(name)},</h2>
+      <p>Your order <strong>${esc(ref)}</strong> has been cancelled.</p>
+      ${reason ? `<p><strong>Reason:</strong> ${esc(reason)}</p>` : ""}
+      ${hadDeposit ? `<p>You already sent a deposit for this order: I will contact you to talk about it. You can also write to me on WhatsApp.</p>` : ""}
+      <p>If you did not ask for this, or if you have any question, reply to this email or write to me on WhatsApp:</p>`,
+  }),
+  fr: (name, ref, hadDeposit, reason) => ({
+    subject: `Votre commande ${ref} a été annulée`,
+    body: `<h2 style="color:#c9607f">Bonjour ${esc(name)},</h2>
+      <p>Votre commande <strong>${esc(ref)}</strong> a été annulée.</p>
+      ${reason ? `<p><strong>Raison :</strong> ${esc(reason)}</p>` : ""}
+      ${hadDeposit ? `<p>Vous aviez déjà envoyé un acompte pour cette commande : je vous contacterai à ce sujet. Vous pouvez aussi m'écrire sur WhatsApp.</p>` : ""}
+      <p>Si vous n'avez pas demandé cette annulation, ou si vous avez une question, répondez à cet email ou écrivez-moi sur WhatsApp :</p>`,
+  }),
+};
+
 // Owner confirms the order and asks for the 50% deposit
 async function doConfirm(sql, order, total, fee) {
   const instructions = paymentFor(order.currency);
