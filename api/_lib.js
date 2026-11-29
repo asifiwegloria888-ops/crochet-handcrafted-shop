@@ -594,5 +594,5 @@ async function sendReady(order) {
 module.exports = {
   PRODUCTS, DELIVERY_FEES, has, esc, clean, money, refOf, userError, db, ensureSchema,
   ensureSocialSchema, validVid, buildStats, buildDownloads, labelOf, resolveProduct: catalog.resolveProduct, priceItems, orderLines, estimateOf, needsQuote, deliveryLabel, resolveConfirm, checkReadyDate, formatDate, todayEAT, addDays, sign, validToken, mailer, siteUrl, waButton,
-  itemsTable, WRAP, doConfirm, doDeposit, MAIL, langOf, tr, currencyOf, paymentFor, RATES,
+  itemsTable, WRAP, doConfirm, doDeposit, sendReady, MAIL, langOf, tr, currencyOf, paymentFor, RATES,
 };
