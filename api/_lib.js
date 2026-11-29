@@ -611,6 +611,31 @@ async function sendReady(order) {
     throw userError("The email could not be sent. Nothing was changed, please try again.");
   }
 }
+
+// Owner cancels the order: the customer is told (only the email is sent here; the status is saved by the admin page)
+async function sendCancelled(order, reason) {
+  const ref = refOf(order.id);
+  const lang = langOf(order);
+  const hadDeposit = !!order.paid_at;   // the deposit was received: the customer will want to know what happens to it
+  const m = CANCELLED[lang](order.name, ref, hadDeposit, clean(reason, 500));
+  const { transporter, from, owner } = mailer();
+  try {
+    await transporter.sendMail({
+      from,
+      to: order.email,
+      bcc: owner,
+      replyTo: owner,
+      subject: m.subject,
+      html: WRAP(`
+        ${m.body}
+        ${waButton(ref, lang)}
+        <p>Crochet Handcrafted Shop</p>`),
+    });
+  } catch (err) {
+    console.error("EMAIL CANCELLED FAILED:", err);
+    throw userError("The email could not be sent. Nothing was changed, please try again.");
+  }
+}
 module.exports = {
   PRODUCTS, DELIVERY_FEES, has, esc, clean, money, refOf, userError, db, ensureSchema,
   ensureSocialSchema, validVid, buildStats, buildDownloads, labelOf, resolveProduct: catalog.resolveProduct, priceItems, orderLines, estimateOf, needsQuote, deliveryLabel, resolveConfirm, checkReadyDate, formatDate, todayEAT, addDays, sign, validToken, mailer, siteUrl, waButton,
