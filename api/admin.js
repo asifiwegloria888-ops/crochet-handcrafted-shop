@@ -136,6 +136,48 @@ module.exports = async (req, res) => {
       const rows = await sql`SELECT * FROM orders ORDER BY id DESC LIMIT 300`;
       return res.status(200).json({ ok: true, orders: rows.map(publicOrder) });
     }
+        if (b.action === "options") {
+      return res.status(200).json({ ok: true, delivery: Object.keys(L.DELIVERY_FEES), currencies: L.RATES.CODES });
+    }
+
+    if (b.action === "create") {
+      const priced = L.priceItems(b.items);
+      const customer = {
+        name: L.clean(b.name, 100),
+        email: L.clean(b.email, 150),
+        phone: L.clean(b.phone, 30),
+        address: L.clean(b.address, 300),
+        delivery: L.clean(b.delivery, 50),
+        notes: L.clean(b.notes, 1400),
+        ready_date: /^\d{4}-\d{2}-\d{2}$/.test(String(b.ready_date || "")) ? String(b.ready_date) : "",
+        lang: b.lang === "fr" ? "fr" : "en",
+        currency: L.RATES.isCode(String(b.currency || "")) ? String(b.currency) : "",
+      };
+      const errors = [...priced.errors];
+      if (customer.name.length < 2) errors.push("Please enter the name.");
+      if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) errors.push("This email address does not look right.");
+      if (!L.has(L.DELIVERY_FEES, customer.delivery)) errors.push("Please choose a delivery option.");
+      if (errors.length) return res.status(400).json({ error: errors.join(" ") });
+
+      if (!customer.email) customer.email = L.mailer().owner;   // cliente sans e-mail : les messages de la boutique viennent chez toi
+      if (customer.delivery === "Pickup") customer.address = "";
+      customer.notes = ("[WhatsApp] " + customer.notes).trim();
+
+      const fee = L.DELIVERY_FEES[customer.delivery];
+      const total = fee == null ? null : priced.subtotal + fee;
+      const items = priced.items;
+      const summary = items.map((i) => `${i.label}${i.size ? " (" + i.size + ")" : ""} x${i.quantity}`).join(", ").slice(0, 400);
+      const quantity = items.reduce((s, i) => s + i.quantity, 0);
+      const firstPhoto = (items.find((i) => i.photo) || {}).photo || "";
+
+      const rows = await sql`
+        INSERT INTO orders (name, email, phone, item, colors, size, quantity, notes, photo, address, delivery, delivery_fee, items, total, ready_date, lang, currency)
+        VALUES (${customer.name}, ${customer.email}, ${customer.phone}, ${summary}, ${""}, ${""}, ${quantity},
+                ${customer.notes}, ${firstPhoto}, ${customer.address}, ${customer.delivery}, ${fee},
+                ${JSON.stringify(items)}::jsonb, ${total}, ${customer.ready_date}, ${customer.lang}, ${customer.currency})
+        RETURNING id`;
+      return res.status(200).json({ ok: true, ref: L.refOf(rows[0].id) });
+    }
 
     const id = parseInt(b.id, 10);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid order." });
