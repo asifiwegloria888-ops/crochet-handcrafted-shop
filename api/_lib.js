@@ -474,6 +474,7 @@ const MAIL = {
 };
 const langOf = (order) => (order && order.lang === "fr" ? "fr" : "en");
 
+
 // The email the CUSTOMER receives when the order is ready
 const READY = {
   en: (name, ref, balance, pickup, cur) => ({
@@ -560,7 +561,36 @@ async function doDeposit(sql, order) {
   }
   await sql`UPDATE orders SET status = 'paid', paid_at = now() WHERE id = ${order.id}`;
 }
-
+// Owner marks the order as done / ready: the customer is told (only the email is sent here;
+// the status itself is saved by the admin page, as it was before)
+async function sendReady(order) {
+  const ref = refOf(order.id);
+  const lang = langOf(order);
+  const total = order.total || 0;
+  const deposit = order.deposit || 0;
+  const balance = Math.max(0, total - deposit);
+  const pickup = order.delivery === "Pickup";
+  const m = READY[lang](order.name, ref, balance, pickup, order.currency);
+  const instructions = balance > 0 ? paymentFor(order.currency) : "";
+  const { transporter, from, owner } = mailer();
+  try {
+    await transporter.sendMail({
+      from,
+      to: order.email,
+      bcc: owner,
+      replyTo: owner,
+      subject: m.subject,
+      html: WRAP(`
+        ${m.body}
+        ${instructions ? `<h3>${m.payHead}</h3><p style="background:#fff7f2;padding:12px;border-radius:8px">${esc(instructions).replace(/\r?\n/g, "<br>")}</p>` : ""}
+        ${waButton(ref, lang)}
+        <p>Crochet Handcrafted Shop</p>`),
+    });
+  } catch (err) {
+    console.error("EMAIL READY FAILED:", err);
+    throw userError("The email could not be sent. Nothing was changed, please try again.");
+  }
+}
 module.exports = {
   PRODUCTS, DELIVERY_FEES, has, esc, clean, money, refOf, userError, db, ensureSchema,
   ensureSocialSchema, validVid, buildStats, buildDownloads, labelOf, resolveProduct: catalog.resolveProduct, priceItems, orderLines, estimateOf, needsQuote, deliveryLabel, resolveConfirm, checkReadyDate, formatDate, todayEAT, addDays, sign, validToken, mailer, siteUrl, waButton,
