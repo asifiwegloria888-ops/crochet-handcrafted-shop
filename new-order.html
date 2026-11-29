@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Commande WhatsApp</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .row { border: 1.5px solid var(--rose); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+        .row [hidden] { display: none; }
+        #msg { padding: 10px 14px; border-radius: 10px; font-weight: 700; }
+        #msg:empty { display: none; }
+        #msg.ok { background: #e3f4e8; color: #1b5e34; }
+        #msg.err { background: #fde4e4; color: #9b1c1c; }
+        .small { background: #fff; color: var(--rose-fonce); border: 2px solid var(--rose); box-shadow: none; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Commande reçue par WhatsApp</h1>
+        <p><a href="admin.html">&larr; Retour à l'admin</a></p>
+        <form id="f">
+            <label for="name">Nom de la cliente</label>
+            <input id="name" maxlength="100" required>
+            <label for="phone">Téléphone / WhatsApp</label>
+            <input id="phone" maxlength="30">
+            <label for="email">E-mail (facultatif)</label>
+            <input id="email" type="email" maxlength="150" placeholder="Vide : les messages arrivent chez toi">
+            <label for="lang">Langue des messages</label>
+            <select id="lang"><option value="fr">Français</option><option value="en">English</option></select>
+            <label for="currency">Monnaie de la cliente</label>
+            <select id="currency"><option value="">Shillings seulement</option></select>
+
+            <label>Articles</label>
+            <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
+            <button type="button" id="more" class="small">+ Ajouter un article</button>
+
+            <label for="delivery">Retrait ou livraison</label>
+            <select id="delivery"></select>
+            <label for="address">Adresse de livraison</label>
+            <input id="address" maxlength="300">
+            <label for="ready">Date souhaitée (prête pour le)</label>
+            <input id="ready" type="date">
+            <label for="notes">Notes</label>
+            <input id="notes" maxlength="1400">
+            <button type="submit" id="go">Enregistrer la commande</button>
+        </form>
+        <p id="msg" role="status"></p>
+    </main>
+
+    <script src="js/products.js"></script>
+    <script src="js/catalog.js"></script>
+    <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var ids = Object.keys(PRODUCTS), rows = $("rows"), msg = $("msg"), list = [];
+
+      function say(text, err) { msg.className = err ? "err" : "ok"; msg.textContent = text; }
+      function post(body) {
+        return fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body) })
+          .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); });
+      }
+      function opt(select, value, text) { var o = document.createElement("option"); o.value = value; o.textContent = text; select.appendChild(o); }
+
+      function addRow() {
+        var div = document.createElement("div"); div.className = "row";
+        var item = document.createElement("select");
+        ids.forEach(function (id) { opt(item, id, labelOf(id)); });
+        var size = document.createElement("select");
+        var color = document.createElement("input"); color.maxLength = 200; color.placeholder = "Couleur (ex : rouge et blanc)";
+        var qty = document.createElement("input"); qty.type = "number"; qty.min = 1; qty.max = 100; qty.value = 1;
+        function refresh() {
+          var p = PRODUCTS[item.value];
+          size.innerHTML = "";
+          if (p.sizes) { Object.keys(p.sizes).forEach(function (s) { opt(size, s, s); }); }
+          size.hidden = !p.sizes;
+          color.hidden = !(p.colors && p.colors.length);
+        }
+        item.addEventListener("change", refresh);
+        refresh();
+        div.appendChild(item); div.appendChild(size); div.appendChild(color); div.appendChild(qty);
+        rows.appendChild(div);
+        list.push({ item: item, size: size, color: color, qty: qty });
+      }
+
+      post({ action: "options" }).then(function (r) {
+        if (r.status === 401) return say("Ouvre d'abord admin.html et connecte-toi, puis reviens sur cette page.", true);
+        (r.data.delivery || []).forEach(function (d) { opt($("delivery"), d, d); });
+        (r.data.currencies || []).forEach(function (c) { opt($("currency"), c, c); });
+      });
+      addRow();
+      $("more").addEventListener("click", addRow);
+
+      $("f").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var items = list.map(function (r) {
+          return { item: r.item.value, size: r.size.hidden ? "" : r.size.value, qty: parseInt(r.qty.value, 10),
+                   colors: r.color.hidden ? "" : r.color.value.trim(), photo: PRODUCTS[r.item.value].photos[0] };
+        });
+        $("go").disabled = true;
+        post({ action: "create", name: $("name").value, phone: $("phone").value, email: $("email").value, lang: $("lang").value,
+               currency: $("currency").value, items: items, delivery: $("delivery").value, address: $("address").value,
+               ready_date: $("ready").value, notes: $("notes").value })
+          .then(function (r) {
+            $("go").disabled = false;
+            if (r.status === 401) return say("Session terminée : reconnecte-toi sur admin.html.", true);
+            if (!r.data.ok) return say(r.data.error || "Erreur, réessaie.", true);
+            say("Commande " + r.data.ref + " enregistrée. Ouvre l'admin pour la confirmer.", false);
+            $("f").reset(); rows.innerHTML = ""; list = []; addRow();
+          })
+          .catch(function () { $("go").disabled = false; say("Problème de réseau, réessaie.", true); });
+      });
+    })();
+    </script>
+    <script src="js/order-whatsapp.js"></script>
+</body>
+</html>

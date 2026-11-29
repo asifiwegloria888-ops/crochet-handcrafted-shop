@@ -12,6 +12,8 @@ module.exports = async (req, res) => {
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
 
+  const viaWhatsApp = body.channel === "whatsapp";   // commande envoyée par le bouton WhatsApp : l'e-mail est facultatif
+
   // Honeypot: real people never fill this hidden field, bots do.
   if (body.website) return res.status(200).json({ ok: true });
 
@@ -30,7 +32,8 @@ module.exports = async (req, res) => {
 
   const errors = [...priced.errors];
   if (customer.name.length < 2) errors.push("Please enter your name.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) errors.push("Please enter a valid email address.");
+  const noEmail = viaWhatsApp && !customer.email;
+  if (!noEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) errors.push("Please enter a valid email address.");
   if (!L.has(L.DELIVERY_FEES, customer.delivery)) errors.push("Please choose a delivery option.");
   else if (L.DELIVERY_FEES[customer.delivery] === null && customer.address.length < 10)
     errors.push("Please write your full delivery address (town, area, landmark) so I can quote the delivery price.");
@@ -40,6 +43,8 @@ module.exports = async (req, res) => {
     if (check.error) errors.push(check.error);
   }
   if (errors.length) return res.status(400).json({ error: errors.join(" ") });
+  if (noEmail) customer.email = L.mailer().owner;   // sans e-mail : les messages de la boutique viennent chez toi
+  if (viaWhatsApp) customer.notes = ("[WhatsApp] " + customer.notes).trim().slice(0, 1500);
 
   const fee = L.DELIVERY_FEES[customer.delivery]; // null = price quoted by the owner
   const total = fee == null ? null : priced.subtotal + fee;
@@ -80,8 +85,9 @@ module.exports = async (req, res) => {
     const { transporter, from, owner } = L.mailer();
     const site = L.siteUrl();
 
-    // to the customer, in the language he used on the site
-    try {
+    // to the customer, in the language he used on the site (not for a WhatsApp order without e-mail)
+    if (noEmail) customerEmailSent = true;
+    else try {
       const lang = L.langOf(order);
       const mail = L.MAIL[lang].received(order.name, reference);
       await transporter.sendMail({

@@ -276,6 +276,8 @@
       "Guide des tailles : tour de poitrine, de taille et de hanches en centimètres pour choisir votre taille (S, M, L, XL). Chaque pièce au crochet est faite sur mesure.",
     "Between two sizes? Choose the closest one and write your measurements in \"Anything else?\" when you order.":
       "Entre deux tailles ? Choisissez la plus proche et écrivez vos mesures dans « Autre chose ? » au moment de commander.",
+          "Send my order on WhatsApp": "Envoyer ma commande sur WhatsApp",
+    "No email needed: your order is saved, then WhatsApp opens with the details.": "Pas besoin d'e-mail : votre commande est enregistrée, puis WhatsApp s'ouvre avec les détails.",
     "": ""
 
   };
