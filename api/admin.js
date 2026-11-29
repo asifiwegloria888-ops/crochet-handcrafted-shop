@@ -157,9 +157,14 @@ module.exports = async (req, res) => {
 
     if (b.action === "status") {
       if (!STATUSES.includes(b.status)) return res.status(400).json({ error: "Invalid status." });
-      // passage à "done" : la cliente reçoit l'e-mail "commande prête" (une seule fois, pas pour une commande annulée)
-      if (b.status === "done" && order.status !== "done" && order.status !== "cancelled" && b.notify !== false) {
-        await L.sendReady(order);   // si l'e-mail échoue, une erreur est renvoyée et le statut ne change pas
+      const notify = b.notify !== false;   // la page admin peut envoyer notify:false pour ne rien envoyer
+      // terminée : la cliente reçoit "commande prête" (une seule fois, pas si la commande était annulée)
+      if (notify && b.status === "done" && order.status !== "done" && order.status !== "cancelled") {
+        await L.sendReady(order);
+      }
+      // annulée : la cliente reçoit "commande annulée" (une seule fois)
+      if (notify && b.status === "cancelled" && order.status !== "cancelled") {
+        await L.sendCancelled(order, b.reason);
       }
       await sql`UPDATE orders SET status = ${b.status} WHERE id = ${id}`;
       return res.status(200).json({ ok: true });
