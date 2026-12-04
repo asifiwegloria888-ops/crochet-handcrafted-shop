@@ -125,14 +125,14 @@ var PRODUCTS = {
   "Bikini-82":{
     title: "Bikini",
     desc: "Handmade to measure. Choose your size and your colors.",
-    sizes: { "Small": 30000, "Medium": 30000, "Large": 35000, "XL": 35000 },
+    sizes: { "Small": 40000, "Medium": 40000, "Large": 45000, "XL": 50000 },
     photos: ["82"]
   },
 
   "Bikini-83":{
     title: "Bikini",
     desc: "Handmade to measure. Choose your size and your colors.",
-    sizes: { "Small": 30000, "Medium": 30000, "Large": 35000, "XL": 35000 },
+    sizes: { "Small": 40000, "Medium": 40000, "Large": 45000, "XL": 50000 },
     photos: ["83"]
 
   },
