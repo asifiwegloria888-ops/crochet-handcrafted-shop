@@ -533,7 +533,7 @@ var PRODUCTS = {
     sizes: {"small": 45000,"large": 50000,"XL":55000},
     photos: ["39"]
   },
-  "Two piece 47": {
+  "Two piece-47": {
     title: "Two piece",
     desc: "Two pieces items are available, choose your color",
     sizes: {"small": 35000,"large": 35000,"XL": 40000},
