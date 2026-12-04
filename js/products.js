@@ -1,30 +1,20 @@
 // ONE place for all your articles and prices.
 // The website reads it AND the server reads it (api/_lib.js), so a price is changed here only.
 var PRODUCTS = {
-  "Scrunchies-7": {
+  "Scrunchies": {
     title: "Scrunchies",
     desc: "Soft handmade scrunchies. Many colors are available, tell us your favorite.",
     price: 5000,
     photos: ["7","55","90"]
   },
-  "Crochet bonnet-87": {
+  "Crochet bonnet": {
     title: "Crochet bonnet",
     desc: "Crochet bonnet. Many colors are available, tell us your favorite.",
     price: 20000,
-    photos: ["87"]
+    photos: ["87","111","88","89","113"]
   },
-   "Crochet bonnet-88": {
-    title: "Crochet bonnet",
-    desc: "Crochet bonnet. Many colors are available, tell us your favorite.",
-    price: 20000,
-    photos: ["88"]
-  },
-   "Crochet bonnet-89": {
-    title: "Crochet bonnet",
-    desc: "Crochet bonnet. Many colors are available, tell us your favorite.",
-    price: 20000,
-    photos: ["89"]
-  },
+
+   
 
   "Crochet socks-91": {
     title: "Crochet socks",
@@ -144,40 +134,21 @@ var PRODUCTS = {
 
   },
 
-  "scarf and hat-71": {
+  "scarf and hat": {
     title: "scarf and hat",
     desc: "Handmade to measure. Choose your size and your colors..",
-    sizes: { "Small": 30000, "Large": 35000 },
-    photos: ["71"]
+    sizes: { "Small": 35000, "Large": 35000 },
+    photos: ["71","20","78"]
   },
 
-  "scarf-72": {
+  "scarf": {
     title: "scarf",
     desc: "Handmade to measure. Choose your size and your colors.",
-    sizes: { "Small": 15000, "Large": 20000 },
-    photos: ["72"]
+    sizes: { "Small": 20000, "Large": 20000 },
+    photos: ["72","73","112","115","116"]
   },
-  
-  "scarf-73": {
-    title: "scarf",
-    desc: "Handmade to measure. Choose your size and your colors.",
-    sizes: { "Small": 15000, "Large": 20000 },
-    photos: ["73"]
-  },
+ 
 
-  "scarf and hat-20": {
-    title: "scarf and hat",
-    desc: "Handmade to measure. Choose your size and your colors.",
-    sizes: { "Small": 30000, "Large": 35000 },
-    photos: ["20"]
-  },
-
-  "scarf and hat-78": {
-    title: "scarf and hat",
-    desc: "Handmade to measure. Choose your size and your colors.",
-    sizes: { "Small": 30000, "Large": 35000 },
-    photos: ["78"]
-  },
 
   "Ruffle crochet hat-3": {
     title: "Ruffle crochet hat",
@@ -602,6 +573,14 @@ var PRODUCTS = {
     sizes: {"small": 35000,"large": 40000,"XL": 45000},
     photos: ["60"]
   },
+  "Two piece-109": {
+    title: "Two piece",
+    desc: "Two pieces items are available, choose your color",
+    sizes: {"small": 40000,"large": 40000,"XL": 45000},
+    photos: ["109","110"]
+  },
+
+ 
 
   "Shirt-1": {
     title: "Shirt",
@@ -628,6 +607,7 @@ var PRODUCTS = {
     sizes: {"small": 45000,"large": 45000,"XL": 50000},
     photos: ["17"]
   },
+  
   "Couple outfits-50": {
     title: "Couple outfits",
     desc: "Couple outfits are available, get yours",
